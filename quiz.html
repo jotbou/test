@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz — Baromètre IA 2025 : Distribution & Export</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    header .badge {
+      display: inline-block;
+      background: #1e40af;
+      color: #bfdbfe;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.75rem;
+      border-radius: 9999px;
+      margin-bottom: 0.75rem;
+    }
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.3;
+    }
+    header p {
+      margin-top: 0.5rem;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    /* ── Progress ── */
+    #progress-bar-wrap {
+      background: #1e293b;
+      border-radius: 9999px;
+      height: 6px;
+      margin-bottom: 0.5rem;
+      overflow: hidden;
+    }
+    #progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #818cf8);
+      border-radius: 9999px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+    #progress-label {
+      text-align: right;
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 1rem;
+      padding: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    #question-number {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #60a5fa;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 0.6rem;
+    }
+
+    #question-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Options ── */
+    .options { display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .option-btn {
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 0.6rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .option-btn .letter {
+      flex-shrink: 0;
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 1.5px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: #3b82f6;
+      background: #1e3a5f;
+      color: #e2e8f0;
+    }
+    .option-btn.correct {
+      border-color: #22c55e;
+      background: #052e16;
+      color: #bbf7d0;
+    }
+    .option-btn.correct .letter {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: #052e16;
+    }
+    .option-btn.wrong {
+      border-color: #ef4444;
+      background: #2c0808;
+      color: #fca5a5;
+    }
+    .option-btn.wrong .letter {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    .option-btn:disabled { cursor: default; }
+
+    /* ── Explanation ── */
+    #explanation {
+      display: none;
+      margin-top: 1rem;
+      background: #0f172a;
+      border-left: 3px solid #3b82f6;
+      border-radius: 0.5rem;
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+      color: #94a3b8;
+      line-height: 1.55;
+    }
+    #explanation strong { color: #bfdbfe; }
+
+    /* ── Navigation ── */
+    .nav {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1.25rem;
+    }
+    #next-btn {
+      background: #3b82f6;
+      border: none;
+      border-radius: 0.5rem;
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.65rem 1.5rem;
+      transition: background 0.15s;
+      display: none;
+    }
+    #next-btn:hover { background: #2563eb; }
+
+    /* ── Results ── */
+    #results {
+      display: none;
+      text-align: center;
+    }
+    #results .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 6px solid #3b82f6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+    #results .score-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #f1f5f9;
+    }
+    #results .score-den {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+    #results h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 0.5rem;
+    }
+    #results p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    #results .detail {
+      background: #0f172a;
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      text-align: left;
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+    }
+    #results .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid #1e293b;
+      color: #94a3b8;
+    }
+    #results .detail-row:last-child { border-bottom: none; }
+    #results .detail-row .tag {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+    #results .tag.ok { background: #052e16; color: #86efac; }
+    #results .tag.ko { background: #2c0808; color: #fca5a5; }
+    #restart-btn {
+      background: #3b82f6;
+      border: none;
+      border-radius: 0.5rem;
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.7rem 2rem;
+      transition: background 0.15s;
+    }
+    #restart-btn:hover { background: #2563eb; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">CNC · Observatoire de l'IA</div>
+    <h1>Baromètre des usages de l'IA 2025<br>Distribution &amp; Export</h1>
+    <p>Testez vos connaissances sur l'enquête menée auprès des sociétés de cinéma et d'audiovisuel.</p>
+  </header>
+
+  <!-- Quiz -->
+  <div id="quiz">
+    <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+    <div id="progress-label"></div>
+
+    <div class="card">
+      <div id="question-number"></div>
+      <div id="question-text"></div>
+      <div class="options" id="options"></div>
+      <div id="explanation"></div>
+    </div>
+
+    <div class="nav">
+      <button id="next-btn">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results" class="card">
+    <div class="score-circle">
+      <div class="score-num" id="score-num"></div>
+      <div class="score-den" id="score-den"></div>
+    </div>
+    <h2 id="result-title"></h2>
+    <p id="result-msg"></p>
+    <div class="detail" id="detail-list"></div>
+    <button id="restart-btn">Recommencer le quiz</button>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "Quel pourcentage des sociétés interrogées ont déjà testé des outils d'IA ?",
+    opts: ["68,4 %", "75,0 %", "82,1 %", "91,7 %"],
+    answer: 2,
+    expl: "<strong>82,1 %</strong> des répondants ont déjà testé des outils d'IA — dont 76,9 % des outils d'IA générative et 35,9 % des outils d'IA non-générative."
+  },
+  {
+    q: "Parmi les types d'entreprises interrogées, lesquelles affichent le taux d'adoption de l'IA le plus élevé ?",
+    opts: ["Sociétés de distribution (79,2 %)", "Sociétés d'export (91,7 %)", "Studios de production (85,0 %)", "Égalité entre distribution et export"],
+    answer: 1,
+    expl: "Les <strong>sociétés d'export</strong> ont un taux d'adoption plus élevé (91,7 %) contre 79,2 % pour les sociétés de distribution."
+  },
+  {
+    q: "Quel est le logiciel d'IA le plus fréquemment cité par les répondants ?",
+    opts: ["Adobe Firefly", "Midjourney", "ChatGPT", "Perplexity"],
+    answer: 2,
+    expl: "<strong>ChatGPT</strong> est mentionné par 9 des 12 sociétés ayant cité un logiciel spécifique, loin devant Perplexity (2 sociétés)."
+  },
+  {
+    q: "Quel est le principal type de logiciel utilisé par les sociétés ayant adopté l'IA ?",
+    opts: [
+      "Logiciels développés en interne",
+      "Logiciels dédiés à un usage professionnel",
+      "Logiciels traditionnels ayant intégré de l'IA (ex. Adobe)",
+      "Logiciels grand public"
+    ],
+    answer: 3,
+    expl: "<strong>96,7 %</strong> des utilisateurs d'IA s'appuient sur des <strong>logiciels grand public</strong>, bien avant les logiciels professionnels (10 %) ou ceux développés en interne (10 %)."
+  },
+  {
+    q: "Quel est l'usage concret de l'IA le plus répandu parmi les répondants ?",
+    opts: ["Production de contenus marketing", "Analyse de scénarios", "Traduction", "Sous-titrage d'œuvres"],
+    answer: 2,
+    expl: "La <strong>traduction</strong> est l'usage le plus cité (67,7 %), devant la simplification des tâches administratives (51,6 %) et la production de contenus marketing (45,2 %)."
+  },
+  {
+    q: "Combien de sociétés sur 39 ont utilisé l'IA pour le doublage d'œuvres ?",
+    opts: ["Aucune", "2 sociétés", "7 sociétés", "12 sociétés"],
+    answer: 1,
+    expl: "<strong>7 sociétés</strong> ont utilisé l'IA pour le sous-titrage, mais seulement <strong>2 sociétés</strong> pour le doublage — un usage encore très marginal."
+  },
+  {
+    q: "Quel est le taux de satisfaction global vis-à-vis des outils d'IA ?",
+    opts: ["63,5 %", "74,0 %", "87,5 %", "100 %"],
+    answer: 2,
+    expl: "<strong>87,5 %</strong> des répondants se déclarent satisfaits des outils d'IA, bien qu'une seule société soit entièrement satisfaite (3,2 %)."
+  },
+  {
+    q: "Quelle est la principale limite identifiée par les utilisateurs d'outils d'IA ?",
+    opts: [
+      "Des outils trop coûteux",
+      "Des résultats standardisés, manque d'originalité",
+      "Des outils difficiles à prendre en main",
+      "Un impact environnemental trop élevé"
+    ],
+    answer: 1,
+    expl: "Pour <strong>62,1 %</strong> des répondants, la principale limite est le <strong>manque d'originalité et les résultats trop standardisés</strong>, devant la qualité insuffisante (44,8 %) et les biais culturels (41,4 %)."
+  },
+  {
+    q: "Parmi les raisons pour lesquelles certaines sociétés n'utilisent pas l'IA, laquelle est la plus souvent citée ?",
+    opts: [
+      "Des outils trop coûteux",
+      "Un manque de compétences internes",
+      "Le risque de problèmes juridiques",
+      "Un risque pour l'emploi"
+    ],
+    answer: 2,
+    expl: "Sur les 7 sociétés non-utilisatrices, <strong>6 citent le risque de problèmes juridiques</strong> comme principale raison, devant l'impossibilité de remplacer l'expertise humaine (5 sociétés)."
+  },
+  {
+    q: "Quelle proportion des répondants anticipe une transformation des métiers et compétences due à l'IA ?",
+    opts: ["28,0 %", "52,5 %", "72,0 %", "90,0 %"],
+    answer: 2,
+    expl: "<strong>72,0 %</strong> des répondants prévoient une <strong>transformation des tâches et des compétences</strong>, tandis que 28 % anticipent un impact limité sur leur profession."
+  },
+  {
+    q: "Quel pourcentage de sociétés ont déjà mis en place une formation sur les outils d'IA ?",
+    opts: ["7,7 %", "15,4 %", "20,5 %", "35,9 %"],
+    answer: 2,
+    expl: "Seulement <strong>20,5 %</strong> des sociétés ont déjà formé leurs équipes à l'IA, mais <strong>64,1 %</strong> souhaitent en organiser une prochainement."
+  },
+  {
+    q: "Quelle est la principale opportunité à long terme identifiée par les répondants ?",
+    opts: [
+      "Augmentation du volume de production (68,4 %)",
+      "Meilleure diffusion internationale (68,4 %)",
+      "Amélioration de l'accessibilité des œuvres (68,4 %)",
+      "Démocratisation de la création (68,4 %)"
+    ],
+    answer: 2,
+    expl: "L'<strong>amélioration de l'accessibilité des œuvres</strong> (notamment pour les publics en situation de handicap) est citée par <strong>68,4 %</strong> des répondants, ex-aequo avec l'amélioration de la rentabilité de la filière (65,8 %)."
+  },
+  {
+    q: "Quelle préoccupation suscite le plus d'inquiétude parmi les répondants concernant l'IA ?",
+    opts: [
+      "La baisse de l'emploi dans le cinéma",
+      "L'impact environnemental",
+      "Le non-respect du droit d'auteur",
+      "La baisse de la créativité"
+    ],
+    answer: 2,
+    expl: "Le <strong>non-respect du droit d'auteur</strong> est la première source d'inquiétude, citée par <strong>81,6 %</strong> des répondants, devant l'impact environnemental (71,1 %)."
+  },
+  {
+    q: "Comment le niveau d'inquiétude face à l'IA se compare-t-il entre sociétés d'export et de distribution ?",
+    opts: [
+      "Les sociétés de distribution sont plus inquiètes (7,2/10 vs 5,0/10)",
+      "Les niveaux sont identiques (6,0/10)",
+      "Les sociétés d'export sont plus inquiètes (6,4/10 vs 5,6/10)",
+      "Les sociétés d'export sont beaucoup moins inquiètes (3,5/10)"
+    ],
+    answer: 2,
+    expl: "Les <strong>sociétés d'export</strong> affichent un niveau d'inquiétude plus élevé (<strong>6,4/10</strong>) contre 5,6/10 pour les sociétés de distribution. Parmi elles, 63,6 % déclarent une inquiétude élevée (8-10/10)."
+  },
+  {
+    q: "Quelle était la durée de l'enquête ayant permis de collecter ces données ?",
+    opts: [
+      "Du 1er janvier au 31 mars 2025",
+      "Du 10 juillet au 05 septembre 2025",
+      "Du 01 octobre au 31 décembre 2025",
+      "Du 15 mars au 30 juin 2025"
+    ],
+    answer: 1,
+    expl: "L'enquête a été menée <strong>du 10 juillet au 05 septembre 2025</strong> auprès de 39 répondants (24 sociétés de distribution et 24 sociétés d'export — certaines appartenant aux deux catégories)."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = [];
+
+const qNum    = document.getElementById('question-number');
+const qText   = document.getElementById('question-text');
+const optsCtn = document.getElementById('options');
+const explEl  = document.getElementById('explanation');
+const nextBtn = document.getElementById('next-btn');
+const bar     = document.getElementById('progress-bar');
+const barLbl  = document.getElementById('progress-label');
+
+function render() {
+  const q = QUESTIONS[current];
+  const total = QUESTIONS.length;
+
+  bar.style.width = ((current / total) * 100) + '%';
+  barLbl.textContent = `Question ${current + 1} / ${total}`;
+  qNum.textContent   = `Question ${current + 1}`;
+  qText.textContent  = q.q;
+  explEl.style.display = 'none';
+  explEl.innerHTML = '';
+  nextBtn.style.display = 'none';
+  optsCtn.innerHTML = '';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => select(i));
+    optsCtn.appendChild(btn);
+  });
+}
+
+function select(idx) {
+  const q = QUESTIONS[current];
+  const btns = optsCtn.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const isCorrect = idx === q.answer;
+  btns[idx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) btns[q.answer].classList.add('correct');
+
+  if (isCorrect) score++;
+  answered.push({ q: q.q, correct: isCorrect });
+
+  explEl.innerHTML = q.expl;
+  explEl.style.display = 'block';
+  nextBtn.style.display = 'block';
+  nextBtn.textContent = current < QUESTIONS.length - 1 ? 'Suivant →' : 'Voir mes résultats';
+}
+
+nextBtn.addEventListener('click', () => {
+  current++;
+  if (current < QUESTIONS.length) {
+    render();
+  } else {
+    showResults();
+  }
+});
+
+function showResults() {
+  document.getElementById('quiz').style.display = 'none';
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-den').textContent = `/ ${QUESTIONS.length}`;
+
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  let title, msg;
+  if (pct >= 80) {
+    title = 'Excellent !';
+    msg = 'Vous maîtrisez parfaitement ce baromètre. Bravo !';
+  } else if (pct >= 60) {
+    title = 'Très bien !';
+    msg = 'Vous avez une bonne connaissance de l\'étude. Quelques révisions s\'imposent sur les détails.';
+  } else if (pct >= 40) {
+    title = 'Pas mal !';
+    msg = 'Des bases solides, mais il reste des points à approfondir.';
+  } else {
+    title = 'À revoir…';
+    msg = 'Prenez le temps de relire le Baromètre IA 2025 du CNC pour mieux maîtriser les chiffres clés.';
+  }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+
+  const detail = document.getElementById('detail-list');
+  detail.innerHTML = answered.map((a, i) =>
+    `<div class="detail-row">
+       <span>${i + 1}. ${a.q.length > 60 ? a.q.slice(0, 60) + '…' : a.q}</span>
+       <span class="tag ${a.correct ? 'ok' : 'ko'}">${a.correct ? '✓ Correct' : '✗ Incorrect'}</span>
+     </div>`
+  ).join('');
+}
+
+document.getElementById('restart-btn').addEventListener('click', () => {
+  current = 0; score = 0; answered = [];
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
